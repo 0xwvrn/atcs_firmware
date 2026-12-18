@@ -45,6 +45,9 @@ void loop() {
         if (pkt.moderato_cmd >= 0) {
           controller.setModeratoEnabled(pkt.moderato_cmd == 1, 10.0f);
         }
+        if (pkt.regime_override_cmd >= -1) {
+          controller.setRegimeOverride(pkt.regime_override_cmd);
+        }
         controller.updateApproach(pkt.approach, pkt.q_count, pkt.d_tail_m,
                                   pkt.p_pcu, pkt.is_valid, pkt.inflow_pcu);
         last_queue_rx_ms = millis();

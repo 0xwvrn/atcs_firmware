@@ -173,6 +173,24 @@ void testCanonicalSchemaV1Fixtures() {
     }
   }
 
+  // Verify optional regime_override commands parse accurately and default to -2 when absent
+  {
+    ParsedTelemetry p_unset;
+    std::string raw_unset = "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true}";
+    assert(TelemetryParser::parse(raw_unset.c_str(), raw_unset.size(), p_unset));
+    assert(p_unset.regime_override_cmd == -2);
+
+    ParsedTelemetry p_lock;
+    std::string raw_lock = "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true,\"regime_override\":\"BALANCED_CONTROL\"}";
+    assert(TelemetryParser::parse(raw_lock.c_str(), raw_lock.size(), p_lock));
+    assert(p_lock.regime_override_cmd == 2);
+
+    ParsedTelemetry p_auto;
+    std::string raw_auto = "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true,\"regime_override\":\"AUTO\"}";
+    assert(TelemetryParser::parse(raw_auto.c_str(), raw_auto.size(), p_auto));
+    assert(p_auto.regime_override_cmd == -1);
+  }
+
   std::cout << "  [PASS] All C++ Canonical Schema v1 & Phase 1F equivalence checks passed." << std::endl;
 }
 

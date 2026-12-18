@@ -26,9 +26,10 @@ struct ParsedTelemetry {
   bool is_fresh;            // True only when camera stream is fresh and not frozen
   bool is_valid;            // Strict pipeline observation validity gate (valid && fresh)
   long seq;                 // Packet sequence counter (>= 0)
-  int8_t profile_cmd;       // -1: unchanged, 0: BASELINE_45S, 1: URBAN_ARTERIAL, 2: HEAVY_METRO
-  int8_t topology_cmd;      // -1: unchanged, 0: STANDARD_4WAY, 1: T_3WAY_NS_E, 2: T_3WAY_EW_N, 3: DOUBLE_CYCLE
-  int8_t moderato_cmd;      // -1: unchanged, 0: disable, 1: enable
+  int8_t profile_cmd;         // -1: unchanged, 0: BASELINE_45S, 1: URBAN_ARTERIAL, 2: HEAVY_METRO
+  int8_t topology_cmd;        // -1: unchanged, 0: STANDARD_4WAY, 1: T_3WAY_NS_E, 2: T_3WAY_EW_N, 3: DOUBLE_CYCLE
+  int8_t moderato_cmd;        // -1: unchanged, 0: disable, 1: enable
+  int8_t regime_override_cmd; // -2: unchanged, -1: AUTO, 0: DELAY_MIN, 1: CONGESTION, 2: BALANCED
 };
 
 // Zero-allocation, strict length-bounded JSON telemetry validator & parser for ATCS
@@ -201,6 +202,10 @@ class TelemetryParser {
       moderato_cmd = mod_val ? 1 : 0;
     }
 
+    int8_t regime_override_cmd = -2;
+    const char* k_reg = findKey(buf, start, end, "regime_override");
+    if (k_reg && !parseRegimeOverrideCmd(k_reg, end, buf, regime_override_cmd)) return false;
+
     bool effective_valid = valid && fresh;
     out.protocol_version = proto_ver;
     out.approach = leg;
@@ -217,6 +222,7 @@ class TelemetryParser {
     out.profile_cmd = profile_cmd;
     out.topology_cmd = topology_cmd;
     out.moderato_cmd = moderato_cmd;
+    out.regime_override_cmd = regime_override_cmd;
     return true;
   }
 
@@ -450,6 +456,16 @@ class TelemetryParser {
     if (strcmp(tok, "T_JUNCTION_3WAY_NS_E") == 0) { cmd_out = 1; return true; }
     if (strcmp(tok, "T_JUNCTION_3WAY_EW_N") == 0) { cmd_out = 2; return true; }
     if (strcmp(tok, "DOUBLE_CYCLE_NS_E_NS_W") == 0) { cmd_out = 3; return true; }
+    return false;
+  }
+
+  static bool parseRegimeOverrideCmd(const char* key_ptr, size_t end, const char* buf, int8_t &cmd_out) {
+    char tok[32];
+    if (!parseStringToken(key_ptr, end, buf, tok, sizeof(tok))) return false;
+    if (strcmp(tok, "AUTO") == 0) { cmd_out = -1; return true; }
+    if (strcmp(tok, "DELAY_MINIMUM") == 0) { cmd_out = 0; return true; }
+    if (strcmp(tok, "CONGESTION_CONTROL") == 0) { cmd_out = 1; return true; }
+    if (strcmp(tok, "BALANCED_CONTROL") == 0) { cmd_out = 2; return true; }
     return false;
   }
 };

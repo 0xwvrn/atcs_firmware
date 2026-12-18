@@ -113,6 +113,7 @@ class TrafficController {
     enable_moderato_ = false;
     moderato_max_step_down_s_ = 10.0f;
     active_regime_ = REGIME_DELAY_MINIMUM;
+    regime_override_ = -1;
     prev_phase_green_s_[0] = -1.0f;
     prev_phase_green_s_[1] = -1.0f;
 
@@ -172,6 +173,14 @@ class TrafficController {
   }
   bool isModeratoEnabled() const { return enable_moderato_; }
   ModeratoRegime getActiveRegime() const { return active_regime_; }
+
+  // -1 = AUTO (load-driven), 0 = DELAY_MINIMUM, 1 = CONGESTION_CONTROL, 2 = BALANCED_CONTROL
+  void setRegimeOverride(int8_t override_mode) {
+    if (override_mode >= -1 && override_mode <= 2) {
+      regime_override_ = override_mode;
+    }
+  }
+  int8_t getRegimeOverride() const { return regime_override_; }
 
   const char* getRegimeName() const {
     if (!enable_moderato_) return "STANDARD_ATCS";
@@ -512,6 +521,7 @@ class TrafficController {
   bool enable_moderato_;
   float moderato_max_step_down_s_;
   ModeratoRegime active_regime_;
+  int8_t regime_override_;
   float prev_phase_green_s_[2];
 
   float ns_wait_time_s_;
@@ -589,7 +599,9 @@ class TrafficController {
     float l1 = (q_ew + in1) / cap;
     float l_total = l0 + l1;
 
-    if (l_total < 0.50f) {
+    if (regime_override_ >= 0 && regime_override_ <= 2) {
+      active_regime_ = static_cast<ModeratoRegime>(regime_override_);
+    } else if (l_total < 0.50f) {
       active_regime_ = REGIME_DELAY_MINIMUM;
     } else if (l_total <= 1.00f) {
       active_regime_ = REGIME_CONGESTION_CONTROL;

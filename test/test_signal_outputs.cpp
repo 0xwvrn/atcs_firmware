@@ -128,9 +128,7 @@ void testHardwareInterlock() {
 }
 
 int main() {
-  std::cout << "=================================================================" << std::endl;
-  std::cout << "  SignalOutputs C++ Native Verification Test Suite" << std::endl;
-  std::cout << "=================================================================" << std::endl;
+  std::cout << "SignalOutputs C++ Native Verification Test Suite" << std::endl;
 
   testBoardConfigPinAssignments();
   testStartupAndClearanceStates();
@@ -138,8 +136,6 @@ int main() {
   testFailsafeFlashingCadence();
   testHardwareInterlock();
 
-  std::cout << "\n=================================================================" << std::endl;
-  std::cout << "  ALL SIGNALOUTPUTS VERIFICATION TESTS PASSED (0 ERRORS)." << std::endl;
-  std::cout << "=================================================================" << std::endl;
+  std::cout << "\nALL SIGNALOUTPUTS VERIFICATION TESTS PASSED (0 ERRORS)." << std::endl;
   return 0;
 }

@@ -421,9 +421,7 @@ void testScenarioG_SensorFailureAndRecovery() {
 }
 
 int main() {
-  std::cout << "=================================================================" << std::endl;
-  std::cout << "  ESP32-S3 ATCS Firmware Native Integration Test Suite" << std::endl;
-  std::cout << "=================================================================" << std::endl;
+  std::cout << "ESP32-S3 ATCS Firmware Native Integration Test Suite" << std::endl;
 
   testScenarioA_TelemetryToController();
   testScenarioB_PartialAndMalformedTelemetry();
@@ -433,8 +431,6 @@ int main() {
   testScenarioF_ValidUncalibratedTelemetry();
   testScenarioG_SensorFailureAndRecovery();
 
-  std::cout << "\n=================================================================" << std::endl;
-  std::cout << "  ALL 7 INTEGRATION SCENARIOS PASSED WITH ZERO DEFECTS (0 ERRORS)." << std::endl;
-  std::cout << "=================================================================" << std::endl;
+  std::cout << "\nALL 7 INTEGRATION SCENARIOS PASSED WITH ZERO DEFECTS (0 ERRORS)." << std::endl;
   return 0;
 }

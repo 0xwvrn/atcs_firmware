@@ -231,9 +231,7 @@ void testByteBudgetEnforcement() {
 }
 
 int main() {
-  std::cout << "=================================================================" << std::endl;
-  std::cout << "  TelemetryReceiver C++ Native Verification Test Suite" << std::endl;
-  std::cout << "=================================================================" << std::endl;
+  std::cout << "TelemetryReceiver C++ Native Verification Test Suite" << std::endl;
 
   testValidPacketReception();
   testMultiplePacketsInSingleStream();
@@ -244,8 +242,6 @@ int main() {
   testExactBufferBoundaries();
   testByteBudgetEnforcement();
 
-  std::cout << "\n=================================================================" << std::endl;
-  std::cout << "  ALL TELEMETRYRECEIVER VERIFICATION TESTS PASSED (0 ERRORS)." << std::endl;
-  std::cout << "=================================================================" << std::endl;
+  std::cout << "\nALL TELEMETRYRECEIVER VERIFICATION TESTS PASSED (0 ERRORS)." << std::endl;
   return 0;
 }
