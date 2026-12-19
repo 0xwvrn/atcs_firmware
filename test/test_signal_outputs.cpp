@@ -10,9 +10,9 @@ void testBoardConfigPinAssignments() {
   assert(BoardConfig::PIN_NS_RED == 4);
   assert(BoardConfig::PIN_NS_YELLOW == 5);
   assert(BoardConfig::PIN_NS_GREEN == 6);
-  assert(BoardConfig::PIN_EW_RED == 7);
-  assert(BoardConfig::PIN_EW_YELLOW == 8);
-  assert(BoardConfig::PIN_EW_GREEN == 9);
+  assert(BoardConfig::PIN_EW_RED == 8);
+  assert(BoardConfig::PIN_EW_YELLOW == 17);
+  assert(BoardConfig::PIN_EW_GREEN == 18);
   assert(BoardConfig::PIN_UART0_TX == 43);
   assert(BoardConfig::PIN_UART0_RX == 44);
   assert(BoardConfig::UART_BAUD_RATE == 115200);
