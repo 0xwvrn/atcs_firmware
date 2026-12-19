@@ -95,8 +95,11 @@ void SignalOutputs::applyState(SignalState state, unsigned long now_ms) {
     return;
   }
 
-  current_pins_ = {ns_r, ns_y, ns_g, ew_r, ew_y, ew_g};
-  writeHardwarePins();
+  SignalPinState next = {ns_r, ns_y, ns_g, ew_r, ew_y, ew_g};
+  if (next != current_pins_) {
+    current_pins_ = next;
+    writeHardwarePins();
+  }
 }
 
 void SignalOutputs::writeHardwarePins() {

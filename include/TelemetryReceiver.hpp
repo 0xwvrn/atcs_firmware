@@ -48,7 +48,6 @@ class TelemetryReceiver {
 
       if (c == '\n' || c == '\r') {
         if (discard_until_newline_) {
-          // Line terminator reached for an oversized packet; exit discard state
           discard_until_newline_ = false;
           rx_buf_idx_ = 0;
         } else if (rx_buf_idx_ > 0) {
@@ -56,20 +55,17 @@ class TelemetryReceiver {
           handleCompleteFrame(on_packet, on_profile);
           rx_buf_idx_ = 0;
         }
+        continue;
+      }
+
+      if (discard_until_newline_) continue;
+      if (rx_buf_idx_ < BoardConfig::SERIAL_BUF_SIZE - 1) {
+        rx_buffer_[rx_buf_idx_++] = c;
       } else {
-        if (discard_until_newline_) {
-          // Continue discarding characters belonging to the oversized packet
-          continue;
-        }
-        if (rx_buf_idx_ < BoardConfig::SERIAL_BUF_SIZE - 1) {
-          rx_buffer_[rx_buf_idx_++] = c;
-        } else {
-          // Buffer capacity reached without line terminator: trigger discard state
-          discard_until_newline_ = true;
-          rx_buf_idx_ = 0;
-          discarded_packet_count_++;
-          overflow_events_++;
-        }
+        discard_until_newline_ = true;
+        rx_buf_idx_ = 0;
+        discarded_packet_count_++;
+        overflow_events_++;
       }
     }
 

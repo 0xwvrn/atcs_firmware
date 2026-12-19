@@ -244,44 +244,38 @@ class TrafficController {
 
   // Checks whether an approach currently has an active, fresh measurement
   bool hasFreshObservation(char leg, unsigned long now) const {
-    const ApproachState *app = getApproachPtrConst(leg);
-    if (!app || !app->is_valid) return false;
-    unsigned long age_ms = now - app->last_seen;
-    return (age_ms <= kSensorTimeoutMs);
+    return isApproachFresh(getApproachPtrConst(leg), now);
   }
 
   float getApproachInflow(char leg, unsigned long now) const {
-    if (!hasFreshObservation(leg, now)) return 0.0f;
     const ApproachState *app = getApproachPtrConst(leg);
-    return app ? app->inflow_pcu : 0.0f;
+    return isApproachFresh(app, now) ? app->inflow_pcu : 0.0f;
   }
 
   // Evaluates phase observation status and combined demand (N+S or E+W, respecting 3-way topology)
   float getPhaseDemand(char leg1, char leg2, unsigned long now, PhaseObservationStatus &status) const {
     bool is_ns = (leg1 == 'N' || leg2 == 'N');
     if (is_ns && topology_ == TOPOLOGY_T_JUNCTION_3WAY_EW_N) {
-      bool fresh = hasFreshObservation('N', now);
+      bool fresh = isApproachFresh(&north_, now);
       status = fresh ? PHASE_FULLY_MEASURED : PHASE_UNOBSERVED;
       return fresh ? north_.p_pcu : kSingleLegFallbackPCU;
     }
     if (!is_ns && topology_ == TOPOLOGY_T_JUNCTION_3WAY_NS_E) {
-      bool fresh = hasFreshObservation('E', now);
+      bool fresh = isApproachFresh(&east_, now);
       status = fresh ? PHASE_FULLY_MEASURED : PHASE_UNOBSERVED;
       return fresh ? east_.p_pcu : kSingleLegFallbackPCU;
     }
     if (!is_ns && topology_ == TOPOLOGY_DOUBLE_CYCLE_NS_E_NS_W) {
-      char active_ew_leg = (stage_idx_ == 3) ? 'W' : 'E';
-      const ApproachState &app = (active_ew_leg == 'W') ? west_ : east_;
-      bool fresh = hasFreshObservation(active_ew_leg, now);
+      const ApproachState &app = (stage_idx_ == 3) ? west_ : east_;
+      bool fresh = isApproachFresh(&app, now);
       status = fresh ? PHASE_FULLY_MEASURED : PHASE_UNOBSERVED;
       return fresh ? app.p_pcu : kSingleLegFallbackPCU;
     }
 
-    bool leg1_fresh = hasFreshObservation(leg1, now);
-    bool leg2_fresh = hasFreshObservation(leg2, now);
-
     const ApproachState *app1 = getApproachPtrConst(leg1);
     const ApproachState *app2 = getApproachPtrConst(leg2);
+    bool leg1_fresh = isApproachFresh(app1, now);
+    bool leg2_fresh = isApproachFresh(app2, now);
 
     float pcu1 = leg1_fresh ? app1->p_pcu : kSingleLegFallbackPCU;
     float pcu2 = leg2_fresh ? app2->p_pcu : kSingleLegFallbackPCU;
@@ -491,12 +485,7 @@ class TrafficController {
   }
 
   void switchState(SignalState new_state) {
-    if (!isValidTransition(state_, new_state)) {
-      state_ = STATE_FAILSAFE_FLASH;
-      state_start_time_ms_ = getCurrentTimeMs();
-      return;
-    }
-    state_ = new_state;
+    state_ = isValidTransition(state_, new_state) ? new_state : STATE_FAILSAFE_FLASH;
     state_start_time_ms_ = getCurrentTimeMs();
   }
 
@@ -548,24 +537,20 @@ class TrafficController {
                                      PhaseObservationStatus ew_status) {
     if (ns_status == PHASE_FULLY_MEASURED && ew_status == PHASE_FULLY_MEASURED) {
       return MODE_ADAPTIVE_FULL;
-    } else if (ns_status == PHASE_UNOBSERVED && ew_status == PHASE_UNOBSERVED) {
-      return MODE_FIXED_FALLBACK;
-    } else {
-      return MODE_DEGRADED_PARTIAL;
     }
+    if (ns_status == PHASE_UNOBSERVED && ew_status == PHASE_UNOBSERVED) {
+      return MODE_FIXED_FALLBACK;
+    }
+    return MODE_DEGRADED_PARTIAL;
   }
 
   static void updateCorridorWaitTime(bool is_serviced_green, float corridor_pcu,
                                      float dt_s, float &wait_time_s) {
-    if (!is_serviced_green) {
-      if (corridor_pcu >= kMinOpposingDemandPCU) {
-        wait_time_s += dt_s;
-      } else {
-        wait_time_s = 0.0f;
-      }
-    } else {
+    if (is_serviced_green || corridor_pcu < kMinOpposingDemandPCU) {
       wait_time_s = 0.0f;
+      return;
     }
+    wait_time_s += dt_s;
   }
 
   bool shouldTerminateGreen(ControllerMode mode, float elapsed_s, float active_pcu,
@@ -692,14 +677,17 @@ class TrafficController {
 
     // 4. Runaway Clearance Guard: Clearance phases must terminate deterministically
     // If yellow exceeds yellow_time_s_ + 1.0s or all-red exceeds all_red_time_s_ + 1.0s, FSM has stalled
-    if (state_ == STATE_NS_YELLOW || state_ == STATE_EW_YELLOW) {
-      if (elapsed_s > (yellow_time_s_ + kClearanceRunawayMarginS)) return false;
+    if ((state_ == STATE_NS_YELLOW || state_ == STATE_EW_YELLOW) &&
+        elapsed_s > (yellow_time_s_ + kClearanceRunawayMarginS)) {
+      return false;
     }
-    if (state_ == STATE_ALL_RED_TO_EW || state_ == STATE_ALL_RED_TO_NS) {
-      if (elapsed_s > (all_red_time_s_ + kClearanceRunawayMarginS)) return false;
+    if ((state_ == STATE_ALL_RED_TO_EW || state_ == STATE_ALL_RED_TO_NS) &&
+        elapsed_s > (all_red_time_s_ + kClearanceRunawayMarginS)) {
+      return false;
     }
-    if (state_ == STATE_ALL_RED_STARTUP) {
-      if (elapsed_s > (kStartupAllRedHold + kClearanceRunawayMarginS)) return false;
+    if (state_ == STATE_ALL_RED_STARTUP &&
+        elapsed_s > (kStartupAllRedHold + kClearanceRunawayMarginS)) {
+      return false;
     }
 
     // 5. Output Conflict Invariant: State must never imply concurrent conflicting active phases
@@ -710,6 +698,10 @@ class TrafficController {
     }
 
     return true;
+  }
+
+  static bool isApproachFresh(const ApproachState *app, unsigned long now) {
+    return app && app->is_valid && (now - app->last_seen) <= kSensorTimeoutMs;
   }
 
   template <typename Self>

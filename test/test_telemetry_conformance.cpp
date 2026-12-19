@@ -189,6 +189,21 @@ void testCanonicalSchemaV1Fixtures() {
     std::string raw_auto = "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true,\"regime_override\":\"AUTO\"}";
     assert(TelemetryParser::parse(raw_auto.c_str(), raw_auto.size(), p_auto));
     assert(p_auto.regime_override_cmd == -1);
+
+    // Reject seq overflow (including > INT32_MAX where 32-bit strtol would saturate), control chars, and non-JSON whitespace
+    ParsedTelemetry p_bad;
+    const char* bad_inputs[] = {
+        "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true,\"seq\":2147483648}",
+        "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true,\"seq\":99999999999}",
+        "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true,\"note\":\"a\x07z\"}",
+        "{\"v\":1,\"approach\":\"N\",\v\"Q\":1,\"PCU\":1.0,\"valid\":true}",
+    };
+    for (const char* s : bad_inputs) {
+      assert(!TelemetryParser::parse(s, strlen(s), p_bad));
+    }
+    std::string max_seq = "{\"v\":1,\"approach\":\"N\",\"Q\":1,\"PCU\":1.0,\"valid\":true,\"seq\":2147483647}";
+    assert(TelemetryParser::parse(max_seq.c_str(), max_seq.size(), p_auto));
+    assert(p_auto.seq == 2147483647);
   }
 
   std::cout << "  [PASS] All C++ Canonical Schema v1 & Phase 1F equivalence checks passed." << std::endl;
