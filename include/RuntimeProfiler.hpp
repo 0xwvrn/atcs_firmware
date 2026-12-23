@@ -38,26 +38,17 @@ class RuntimeProfiler {
 
   RuntimeProfiler();
 
-  // 1. Loop start: records interval (now - prev) and jitter (|interval - 20000|) using timestamp from main.cpp
   void recordLoopStart(int64_t loop_start_us);
-
-  // 2. Explicitly resets the loop start reference after long operations (e.g. printReport)
   void resetLoopReference(int64_t timestamp_us);
 
-  // 3. Subsystem duration recording (durations in microseconds, computed in main.cpp or TelemetryReceiver)
   void recordControllerTick(int64_t duration_us);
   void recordGpioUpdate(int64_t duration_us);
   void recordParserExec(int64_t duration_us);
   void recordDiagTx(int64_t duration_us);
   void recordLoopExec(int64_t duration_us);
 
-  // 4. Increments iteration count and returns true when window completes (window_iterations >= 500)
   bool stepWindow();
-
-  // 5. Emits the 8-part profile report and resets all 7 accumulators + window_iterations
   void printReport(const TelemetryCounters& rx_counters);
-
-  // 6. Manual reset of all accumulators and iteration count
   void reset();
 
   // Read-only inspection accessors for native unit test verification

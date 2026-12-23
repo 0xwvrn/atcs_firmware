@@ -1,10 +1,8 @@
 #include <cassert>
 #include <cmath>
-#include <iomanip>
 #include <iostream>
 #include <random>
 #include <string>
-#include <vector>
 
 #include "../include/TelemetryParser.hpp"
 #include "../include/TrafficController.hpp"
@@ -14,10 +12,6 @@ struct StressTestMetrics {
   unsigned long total_simulated_ms = 0;
   unsigned long completed_cycles = 0;
   unsigned long phase_transitions = 0;
-  unsigned long gap_outs_triggered = 0;
-  unsigned long starvations_triggered = 0;
-  unsigned long max_greens_expired = 0;
-  unsigned long fixed_fallback_switches = 0;
   unsigned long degraded_partial_ticks = 0;
   unsigned long fixed_fallback_ticks = 0;
   unsigned long adaptive_full_ticks = 0;
@@ -447,8 +441,7 @@ void runMassiveFuzzAndIntermittentDropoutStress(StressTestMetrics &metrics) {
 }
 
 int main() {
-  std::cout << "  ATCS Embedded Controller High-Throughput Stress Test Suite"
-            << std::endl;
+  std::cout << "ATCS Embedded Controller Stress Test Suite" << std::endl;
 
   StressTestMetrics metrics;
 
@@ -458,9 +451,7 @@ int main() {
   runMidPhaseSensorDropoutStress(metrics);
   runMassiveFuzzAndIntermittentDropoutStress(metrics);
 
-  std::cout
-      << "                   STRESS TEST AUDIT SUMMARY                    "
-      << std::endl;
+  std::cout << "\nStress Test Audit Summary" << std::endl;
   std::cout << "Total Controller Ticks Simulated:   " << metrics.total_ticks
             << std::endl;
   std::cout << "Total Simulated Intersection Time: "

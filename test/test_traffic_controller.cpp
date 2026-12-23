@@ -9,7 +9,7 @@
 // Native C++ Academic Verification Test Harness for TrafficController
 
 void testInputValidation() {
-  std::cout << "\n--- C++ Test 1: Telemetry Input Validation & Edge Cases ---" << std::endl;
+  std::cout << "\nC++ Test 1: Telemetry Input Validation & Edge Cases" << std::endl;
   TrafficController ctrl;
 
   // Case A: Valid 0.0 PCU reading (must stay 0.0, NOT fallback to count q)
@@ -41,7 +41,7 @@ void testInputValidation() {
 }
 
 void testPartialMeasurementGapOutSuppression() {
-  std::cout << "\n--- C++ Test 2: Partial Measurement & Gap-Out Suppression ---" << std::endl;
+  std::cout << "\nC++ Test 2: Partial Measurement & Gap-Out Suppression" << std::endl;
   TrafficController ctrl;
 
   // Setup NS Green with 16.0 PCU demand (allocates 19.5s green)
@@ -82,7 +82,7 @@ void testPartialMeasurementGapOutSuppression() {
 }
 
 void testMirroredEwGapOutSuppression() {
-  std::cout << "\n--- C++ Test 3: Mirrored EW Green Gap-Out Suppression ---" << std::endl;
+  std::cout << "\nC++ Test 3: Mirrored EW Green Gap-Out Suppression" << std::endl;
   TrafficController ctrl;
 
   // Advance to EW Green with 16.0 PCU demand
@@ -127,7 +127,7 @@ void testMirroredEwGapOutSuppression() {
 }
 
 void testContinuousWaitAccumulationAcrossClearance() {
-  std::cout << "\n--- C++ Test 4: Continuous Wait Accumulation Across Clearance Phases ---" << std::endl;
+  std::cout << "\nC++ Test 4: Continuous Wait Accumulation Across Clearance Phases" << std::endl;
   TrafficController ctrl;
 
   // Start in ALL_RED_STARTUP
@@ -189,7 +189,7 @@ void testContinuousWaitAccumulationAcrossClearance() {
 }
 
 void testFailsafeAndIllegalTransitions() {
-  std::cout << "\n--- C++ Test 5: Strict Transition Graph & Failsafe Latching ---" << std::endl;
+  std::cout << "\nC++ Test 5: Strict Transition Graph & Failsafe Latching" << std::endl;
   TrafficController ctrl;
 
   // Initial state: ALL_RED_STARTUP
@@ -209,7 +209,7 @@ void testFailsafeAndIllegalTransitions() {
 }
 
 void testCompleteSensorBlackoutFixedFallback() {
-  std::cout << "\n--- C++ Test 6: Complete Sensor Blackout & Fixed-Time Fallback Mode ---" << std::endl;
+  std::cout << "\nC++ Test 6: Complete Sensor Blackout & Fixed-Time Fallback Mode" << std::endl;
   TrafficController ctrl;
 
   // Zero sensor observations ever delivered -> All sensors unobserved
@@ -252,7 +252,7 @@ void testCompleteSensorBlackoutFixedFallback() {
 }
 
 void testPartialObservationFallbackDemand() {
-  std::cout << "\n--- C++ Test 7: Partial Observation Fallback Demand Justification & Bounding ---" << std::endl;
+  std::cout << "\nC++ Test 7: Partial Observation Fallback Demand Justification & Bounding" << std::endl;
   TrafficController ctrl;
 
   // North is freshly measured at 0.0 PCU. South is STALE (> 5000ms).
@@ -286,7 +286,7 @@ void testPartialObservationFallbackDemand() {
 }
 
 void testTelemetryParserEdgeCases() {
-  std::cout << "\n--- C++ Test 8: TelemetryParser Structural & Syntax Robustness ---" << std::endl;
+  std::cout << "\nC++ Test 8: TelemetryParser Structural & Syntax Robustness" << std::endl;
   ParsedTelemetry pkt;
 
   // Case A: Valid realistic telemetry packet from vision/perception/pipeline.py
@@ -364,7 +364,7 @@ void testTelemetryParserEdgeCases() {
 }
 
 void testInternalSafetyAndRunawayClearance() {
-  std::cout << "\n--- C++ Test 9: Comprehensive Internal Safety Invariant Verification ---" << std::endl;
+  std::cout << "\nC++ Test 9: Comprehensive Internal Safety Invariant Verification" << std::endl;
   TrafficController ctrl;
 
   // Normal initialization satisfies all invariants
@@ -390,7 +390,7 @@ void testInternalSafetyAndRunawayClearance() {
 }
 
 void testMillisRolloverSafety() {
-  std::cout << "\n--- C++ Test 10: State Timing & Wait Accumulation Across Millis() Rollover ---" << std::endl;
+  std::cout << "\nC++ Test 10: State Timing & Wait Accumulation Across Millis() Rollover" << std::endl;
   TrafficController ctrl;
 
   // Initialize clock and state start time 1000ms prior to 32-bit unsigned rollover (0xFFFFFFFF = 4294967295)
@@ -446,7 +446,7 @@ void testMillisRolloverSafety() {
 }
 
 void testFailsafeInterlockCompliance() {
-  std::cout << "\n--- C++ Test 11: Failsafe Output & Conflict Interlock Compliance ---" << std::endl;
+  std::cout << "\nC++ Test 11: Failsafe Output & Conflict Interlock Compliance" << std::endl;
   TrafficController ctrl;
 
   // Symmetrical All-Way Red Flashing Policy:
@@ -467,7 +467,7 @@ void testFailsafeInterlockCompliance() {
 }
 
 void testSerialBufferOverrunDiscard() {
-  std::cout << "\n--- C++ Test 12: Serial Buffer Discard-Until-Newline Recovery ---" << std::endl;
+  std::cout << "\nC++ Test 12: Serial Buffer Discard-Until-Newline Recovery" << std::endl;
 
   // Simulate serial byte reception stream with discard-until-newline state machine
   const size_t TEST_BUF_CAP = 512;
@@ -540,7 +540,7 @@ void testSerialBufferOverrunDiscard() {
 }
 
 void testSensorDisconnectionAcrossAllFsmStates() {
-  std::cout << "\n--- C++ Test 13: Sensor Disconnection Across Every Controller State ---" << std::endl;
+  std::cout << "\nC++ Test 13: Sensor Disconnection Across Every Controller State" << std::endl;
   TrafficController ctrl;
 
   // A. Disconnection during STARTUP_ALL_RED
@@ -653,7 +653,7 @@ void testSensorDisconnectionAcrossAllFsmStates() {
 }
 
 void testSensorRecoveryFromFixedFallback() {
-  std::cout << "\n--- C++ Test 14: Sensor Recovery from Fixed-Time Fallback Mode ---" << std::endl;
+  std::cout << "\nC++ Test 14: Sensor Recovery from Fixed-Time Fallback Mode" << std::endl;
   TrafficController ctrl;
 
   // Start in complete sensor blackout
@@ -710,7 +710,7 @@ void testSensorRecoveryFromFixedFallback() {
 }
 
 void testDegradedModeDemandAndStarvationWatchdog() {
-  std::cout << "\n--- C++ Test 15: Degraded Mode Demand & Starvation Watchdog Ceilings ---" << std::endl;
+  std::cout << "\nC++ Test 15: Degraded Mode Demand & Starvation Watchdog Ceilings" << std::endl;
   TrafficController ctrl;
 
   // 1. Nominal 59.0s cycle duration check under complete sensor blackout:
@@ -760,7 +760,7 @@ void testDegradedModeDemandAndStarvationWatchdog() {
 }
 
 void testExhaustiveTelemetryParserMalformedInputs() {
-  std::cout << "\n--- C++ Test 16: Exhaustive TelemetryParser Malformed Inputs & Gating ---" << std::endl;
+  std::cout << "\nC++ Test 16: Exhaustive TelemetryParser Malformed Inputs & Gating" << std::endl;
   ParsedTelemetry pkt;
 
   // Case A: Support for "leg" key alias
@@ -816,7 +816,7 @@ void testExhaustiveTelemetryParserMalformedInputs() {
 }
 
 void testStage6SafetyAndSchedulingEdgeCases() {
-  std::cout << "\n--- C++ Test 17: Extended Safety Guards, Accessors & Starvation Termination ---" << std::endl;
+  std::cout << "\nC++ Test 17: Extended Safety Guards, Accessors & Starvation Termination" << std::endl;
 
   // 1. Runaway All-Red Clearance (STATE_ALL_RED_TO_EW and STATE_ALL_RED_TO_NS > 2.5s)
   {
@@ -1027,21 +1027,21 @@ void testStage6SafetyAndSchedulingEdgeCases() {
   }
 }
 
-void testModeratoTopologiesAndIRC93Profiles() {
-  std::cout << "\n# C++ Test 18: MODERATO Regimes, 3-Way Topology & IRC:93 Timing Profiles" << std::endl;
+void testCongestionTopologiesAndIRC93Profiles() {
+  std::cout << "\n# C++ Test 18: Load-Adaptive Congestion Control Regimes, 3-Way Topology & IRC:93 Timing Profiles" << std::endl;
 
   // 1. TelemetryParser inflow_pcu and runtime config command parsing
   ParsedTelemetry pkt;
-  const char* json_inflow = "{\"approach\":\"N\",\"Q\":9,\"PCU\":9.0,\"D_tail_m\":28.0,\"inflow_pcu\":3.5,\"valid\":true,\"profile\":\"HEAVY_METRO\",\"topology\":\"T_JUNCTION_3WAY_NS_E\",\"moderato\":true}";
+  const char* json_inflow = "{\"approach\":\"N\",\"Q\":9,\"PCU\":9.0,\"D_tail_m\":28.0,\"inflow_pcu\":3.5,\"valid\":true,\"profile\":\"HEAVY_METRO\",\"topology\":\"T_JUNCTION_3WAY_NS_E\",\"congestion\":true}";
   assert(TelemetryParser::parse(json_inflow, strlen(json_inflow), pkt));
   assert(std::fabs(pkt.inflow_pcu - 3.5f) < 0.01f);
   assert(pkt.profile_cmd == 2);
   assert(pkt.topology_cmd == 1);
-  assert(pkt.moderato_cmd == 1);
+  assert(pkt.congestion_cmd == 1);
 
-  // 2. MODERATO CONGESTION_CONTROL (queue + inflow) & step-down cap
+  // 2. Load-Adaptive Congestion Control CONGESTION_CONTROL (queue + inflow) & step-down cap
   TrafficController mod_ctrl;
-  mod_ctrl.setModeratoEnabled(true, 10.0f);
+  mod_ctrl.setCongestionEnabled(true, 10.0f);
   mod_ctrl.setMockTimeMs(0);
   mod_ctrl.updateApproach('N', 9, 30.0f, 9.0f, true, 3.0f);
   mod_ctrl.updateApproach('S', 9, 30.0f, 9.0f, true, 3.0f);
@@ -1093,7 +1093,7 @@ void testModeratoTopologiesAndIRC93Profiles() {
   while (dc_ctrl.getState() != STATE_EW_GREEN) { t += 100; feed_dc(); }
   assert(dc_ctrl.getActiveStageIndex() == 1); // Next cycle guarantees Stage 1 ('E') service!
 
-  std::cout << "  [PASS] MODERATO inflow, 3-Way T-Junction, Double-Cycling Stage Omit, and IRC:93 profiles verified." << std::endl;
+  std::cout << "  [PASS] Load-Adaptive Congestion Control inflow, 3-Way T-Junction, Double-Cycling Stage Omit, and IRC:93 profiles verified." << std::endl;
 }
 
 int main() {
@@ -1116,7 +1116,7 @@ int main() {
   testDegradedModeDemandAndStarvationWatchdog();
   testExhaustiveTelemetryParserMalformedInputs();
   testStage6SafetyAndSchedulingEdgeCases();
-  testModeratoTopologiesAndIRC93Profiles();
+  testCongestionTopologiesAndIRC93Profiles();
 
   std::cout << "\nAll 18 C++ embedded controller verification tests passed." << std::endl;
   return 0;

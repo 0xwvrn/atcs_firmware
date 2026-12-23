@@ -96,7 +96,7 @@ void testCanonicalSchemaV1Fixtures() {
       "{\"v\":1,\"approach\":\"N\",\"Q\":3,\"PCU\":NaN,\"valid\":true}",
       "{\"v\":1,\"approach\":\"N\",\"Q\":3,\"PCU\":3.0,",
       "{\"v\":2,\"approach\":\"N\",\"Q\":3,\"PCU\":3.0,\"valid\":true}",
-      "{\"approach\":\"N\",\"Q\":3,\"PCU\":3.0,\"valid\":true,\"moderato\":true,\"moderato\":false}",
+      "{\"approach\":\"N\",\"Q\":3,\"PCU\":3.0,\"valid\":true,\"congestion\":true,\"congestion\":false}",
       "{\"approach\":\"N\",\"Q\":3,\"PCU\":3.0,\"valid\":true,\"extra\":1,\"extra\":2}",
       "{\"approach\":\"N\",\"Q\":3,\"PCU\":0x10,\"valid\":true}",
       "{\"approach\":\"N\",\"Q\":3,\"PCU\":+3.0,\"valid\":true}",
@@ -137,8 +137,8 @@ void testCanonicalSchemaV1Fixtures() {
     TrafficController ctrl_phase1;
     ctrl_legacy.applyTimingProfile(PROFILE_URBAN_ARTERIAL);
     ctrl_phase1.applyTimingProfile(PROFILE_URBAN_ARTERIAL);
-    ctrl_legacy.setModeratoEnabled(true, 10.0f);
-    ctrl_phase1.setModeratoEnabled(true, 10.0f);
+    ctrl_legacy.setCongestionEnabled(true, 10.0f);
+    ctrl_phase1.setCongestionEnabled(true, 10.0f);
 
     for (unsigned long step = 0; step < 3000; ++step) {
       unsigned long t_ms = step * 100UL;

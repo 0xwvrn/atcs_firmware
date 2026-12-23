@@ -1,10 +1,7 @@
-#include <algorithm>
 #include <chrono>
 #include <iomanip>
 #include <iostream>
-#include <numeric>
 #include <string>
-#include <vector>
 
 #include "../include/TelemetryParser.hpp"
 #include "../include/TrafficController.hpp"
@@ -32,9 +29,8 @@ struct TimingStats {
 };
 
 int main() {
-  std::cout
-      << "  ATCS Subsystem Execution Time Benchmarking (High-Res Clock)   "
-      << std::endl;
+  std::cout << "ATCS Subsystem Execution Time Benchmark (High-Res Clock)"
+            << std::endl;
 
   // 1. Benchmark TelemetryParser::parse() on Valid Packets
   TimingStats valid_parse_stats;
@@ -45,10 +41,8 @@ int main() {
   const int PARSE_ITERATIONS = 100000;
   for (int i = 0; i < PARSE_ITERATIONS; ++i) {
     auto t0 = std::chrono::high_resolution_clock::now();
-    bool ok =
-        TelemetryParser::parse(valid_json.c_str(), valid_json.length(), pkt);
+    TelemetryParser::parse(valid_json.c_str(), valid_json.length(), pkt);
     auto t1 = std::chrono::high_resolution_clock::now();
-    (void)ok;
     double ns = std::chrono::duration<double, std::nano>(t1 - t0).count();
     valid_parse_stats.record(ns);
   }
@@ -59,10 +53,8 @@ int main() {
       "{\"approach\": \"E\", \"Q\": -5, \"d_tail\": -1.0, \"PCU\": nan}\n";
   for (int i = 0; i < PARSE_ITERATIONS; ++i) {
     auto t0 = std::chrono::high_resolution_clock::now();
-    bool ok =
-        TelemetryParser::parse(fuzzed_json.c_str(), fuzzed_json.length(), pkt);
+    TelemetryParser::parse(fuzzed_json.c_str(), fuzzed_json.length(), pkt);
     auto t1 = std::chrono::high_resolution_clock::now();
-    (void)ok;
     double ns = std::chrono::duration<double, std::nano>(t1 - t0).count();
     fuzzed_parse_stats.record(ns);
   }

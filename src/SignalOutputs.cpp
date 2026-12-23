@@ -72,15 +72,11 @@ void SignalOutputs::applyState(SignalState state, unsigned long now_ms) {
     bool flash_on = ((now_ms / 500) % 2 == 0);
     ns_r = flash_on;
     ew_r = flash_on;
-    ns_y = false;
-    ew_y = false;
-    ns_g = false;
-    ew_g = false;
     break;
   }
   }
 
-  // Independent physical interlock check
+  // Output-layer software conflict interlock
   if (!verifyHardwareInterlock(ns_g, ns_y, ew_g, ew_y)) {
     current_pins_ = {true, false, false, true, false, false};
     writeHardwarePins();

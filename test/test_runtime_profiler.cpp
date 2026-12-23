@@ -8,7 +8,7 @@
 // Native C++ Unit Test Suite for RuntimeProfiler
 
 void testStatAccumulatorBehavior() {
-  std::cout << "\n--- RuntimeProfiler Test 1: StatAccumulator Basics ---" << std::endl;
+  std::cout << "\nRuntimeProfiler Test 1: StatAccumulator Basics" << std::endl;
   StatAccumulator acc;
 
   // Initial state
@@ -55,7 +55,7 @@ void testStatAccumulatorBehavior() {
 }
 
 void testLoopIntervalAndJitterCalculation() {
-  std::cout << "\n--- RuntimeProfiler Test 2: Loop Interval and Jitter Calculation ---" << std::endl;
+  std::cout << "\nRuntimeProfiler Test 2: Loop Interval and Jitter Calculation" << std::endl;
   RuntimeProfiler profiler;
 
   // Initial call sets previous timestamp without recording interval
@@ -92,7 +92,7 @@ void testLoopIntervalAndJitterCalculation() {
 }
 
 void testExplicitLoopReferenceReset() {
-  std::cout << "\n--- RuntimeProfiler Test 3: Loop Reference Reset After Report ---" << std::endl;
+  std::cout << "\nRuntimeProfiler Test 3: Loop Reference Reset After Report" << std::endl;
   RuntimeProfiler profiler;
 
   profiler.recordLoopStart(1000000);
@@ -113,7 +113,7 @@ void testExplicitLoopReferenceReset() {
 }
 
 void testSubsystemMetricRecording() {
-  std::cout << "\n--- RuntimeProfiler Test 4: Subsystem Duration Recording ---" << std::endl;
+  std::cout << "\nRuntimeProfiler Test 4: Subsystem Duration Recording" << std::endl;
   RuntimeProfiler profiler;
 
   profiler.recordControllerTick(75);
@@ -137,7 +137,7 @@ void testSubsystemMetricRecording() {
 }
 
 void testWindowSteppingAndReset() {
-  std::cout << "\n--- RuntimeProfiler Test 5: Window Stepping and Reset Semantics ---" << std::endl;
+  std::cout << "\nRuntimeProfiler Test 5: Window Stepping and Reset Semantics" << std::endl;
   RuntimeProfiler profiler;
 
   assert(RuntimeProfiler::kWindowSize == 500);

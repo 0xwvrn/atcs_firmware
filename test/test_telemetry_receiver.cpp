@@ -1,5 +1,4 @@
 #include <cassert>
-#include <cstring>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -53,7 +52,7 @@ static void resetTestFixtures() {
 }
 
 void testValidPacketReception() {
-  std::cout << "\n--- TelemetryReceiver Test 1: Single Valid Packet ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 1: Single Valid Packet" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 
@@ -78,7 +77,7 @@ void testValidPacketReception() {
 }
 
 void testMultiplePacketsInSingleStream() {
-  std::cout << "\n--- TelemetryReceiver Test 2: Multiple Packets in Single Loop ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 2: Multiple Packets in Single Loop" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 
@@ -99,7 +98,7 @@ void testMultiplePacketsInSingleStream() {
 }
 
 void testPartialPacketsSpanningMultipleLoops() {
-  std::cout << "\n--- TelemetryReceiver Test 3: Partial Packet Spanning Iterations ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 3: Partial Packet Spanning Iterations" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 
@@ -125,7 +124,7 @@ void testPartialPacketsSpanningMultipleLoops() {
 }
 
 void testEmptyLinesAndCRLFHandling() {
-  std::cout << "\n--- TelemetryReceiver Test 4: Empty Lines and CRLF Delimiters ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 4: Empty Lines and CRLF Delimiters" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 
@@ -144,7 +143,7 @@ void testEmptyLinesAndCRLFHandling() {
 }
 
 void testMalformedPackets() {
-  std::cout << "\n--- TelemetryReceiver Test 5: Malformed and Rejected Packets ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 5: Malformed and Rejected Packets" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 
@@ -162,7 +161,7 @@ void testMalformedPackets() {
 }
 
 void testOversizedPacketAndRecovery() {
-  std::cout << "\n--- TelemetryReceiver Test 6: Oversized Packet and Discard Recovery ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 6: Oversized Packet and Discard Recovery" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 
@@ -188,7 +187,7 @@ void testOversizedPacketAndRecovery() {
 }
 
 void testExactBufferBoundaries() {
-  std::cout << "\n--- TelemetryReceiver Test 7: Exact Buffer Boundaries ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 7: Exact Buffer Boundaries" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 
@@ -214,7 +213,7 @@ void testExactBufferBoundaries() {
 }
 
 void testByteBudgetEnforcement() {
-  std::cout << "\n--- TelemetryReceiver Test 8: Per-Loop Ingestion Budget Enforcement ---" << std::endl;
+  std::cout << "\nTelemetryReceiver Test 8: Per-Loop Ingestion Budget Enforcement" << std::endl;
   resetTestFixtures();
   TelemetryReceiver rx;
 

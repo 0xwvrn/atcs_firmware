@@ -6,7 +6,7 @@
 // Native unit tests for SignalOutputs abstraction and truth table compliance
 
 void testBoardConfigPinAssignments() {
-  std::cout << "\n--- SignalOutputs Test 1: BoardConfig Pin Assignments ---" << std::endl;
+  std::cout << "\nSignalOutputs Test 1: BoardConfig Pin Assignments" << std::endl;
   assert(BoardConfig::PIN_NS_RED == 4);
   assert(BoardConfig::PIN_NS_YELLOW == 5);
   assert(BoardConfig::PIN_NS_GREEN == 6);
@@ -22,7 +22,7 @@ void testBoardConfigPinAssignments() {
 }
 
 void testStartupAndClearanceStates() {
-  std::cout << "\n--- SignalOutputs Test 2: Startup and Clearance States ---" << std::endl;
+  std::cout << "\nSignalOutputs Test 2: Startup and Clearance States" << std::endl;
   SignalOutputs outputs;
   outputs.setupPins();
   SignalPinState pins = outputs.getPinState();
@@ -49,28 +49,24 @@ void testStartupAndClearanceStates() {
 }
 
 void testPhaseTruthTable() {
-  std::cout << "\n--- SignalOutputs Test 3: Green and Yellow State Truth Table ---" << std::endl;
+  std::cout << "\nSignalOutputs Test 3: Green and Yellow State Truth Table" << std::endl;
   SignalOutputs outputs;
 
-  // NS Green
   outputs.applyState(STATE_NS_GREEN, 5000);
   SignalPinState pins = outputs.getPinState();
   assert(pins.ns_green == true && pins.ns_yellow == false && pins.ns_red == false);
   assert(pins.ew_red == true && pins.ew_yellow == false && pins.ew_green == false);
 
-  // NS Yellow
   outputs.applyState(STATE_NS_YELLOW, 6000);
   pins = outputs.getPinState();
   assert(pins.ns_yellow == true && pins.ns_green == false && pins.ns_red == false);
   assert(pins.ew_red == true && pins.ew_yellow == false && pins.ew_green == false);
 
-  // EW Green
   outputs.applyState(STATE_EW_GREEN, 7000);
   pins = outputs.getPinState();
   assert(pins.ew_green == true && pins.ew_yellow == false && pins.ew_red == false);
   assert(pins.ns_red == true && pins.ns_yellow == false && pins.ns_green == false);
 
-  // EW Yellow
   outputs.applyState(STATE_EW_YELLOW, 8000);
   pins = outputs.getPinState();
   assert(pins.ew_yellow == true && pins.ew_green == false && pins.ew_red == false);
@@ -80,7 +76,7 @@ void testPhaseTruthTable() {
 }
 
 void testFailsafeFlashingCadence() {
-  std::cout << "\n--- SignalOutputs Test 4: Failsafe Flashing Cadence ---" << std::endl;
+  std::cout << "\nSignalOutputs Test 4: Failsafe Flashing Cadence" << std::endl;
   SignalOutputs outputs;
 
   // 1 Hz cadence: 500ms ON (0-499ms), 500ms OFF (500-999ms)
@@ -110,7 +106,7 @@ void testFailsafeFlashingCadence() {
 }
 
 void testHardwareInterlock() {
-  std::cout << "\n--- SignalOutputs Test 5: Hardware Interlock Verification ---" << std::endl;
+  std::cout << "\nSignalOutputs Test 5: Output Interlock Verification" << std::endl;
   // Non-conflicting combinations
   assert(SignalOutputs::verifyHardwareInterlock(false, false, false, false) == true);
   assert(SignalOutputs::verifyHardwareInterlock(true, false, false, false) == true);

@@ -43,8 +43,8 @@ enum ControllerMode {
   MODE_FIXED_FALLBACK        // Complete sensor blackout: predefined fixed-time cycle, zero adaptive decisions
 };
 
-// MODERATO congestion control regimes (Hayashi & Sugimoto, IEEE 1999)
-enum ModeratoRegime {
+// Load-Adaptive Congestion Control congestion control regimes (Hayashi & Sugimoto, IEEE 1999)
+enum CongestionRegime {
   REGIME_DELAY_MINIMUM,      // Under-saturated (L_total < 0.50): queue-only short cycle
   REGIME_CONGESTION_CONTROL, // Near-saturated (0.50 <= L_total <= 1.00): queue + inflow + step-down cap
   REGIME_BALANCED_CONTROL    // Over-saturated (L_total > 1.00): balanced saturation & waiting time split
@@ -75,7 +75,6 @@ struct ApproachState {
   bool is_valid;           // True if sensor is reporting valid, calibrated data
 };
 
-// Verified Adaptive Traffic Control Engine
 class TrafficController {
  public:
   // Timing parameters (in seconds)
@@ -110,8 +109,8 @@ class TrafficController {
     max_stage_skips_ = 1;
     ew_substage_skips_[0] = 0;
     ew_substage_skips_[1] = 0;
-    enable_moderato_ = false;
-    moderato_max_step_down_s_ = 10.0f;
+    enable_congestion_ = false;
+    max_step_down_s_ = 10.0f;
     active_regime_ = REGIME_DELAY_MINIMUM;
     regime_override_ = -1;
     prev_phase_green_s_[0] = -1.0f;
@@ -167,12 +166,12 @@ class TrafficController {
   int getActiveStageIndex() const { return stage_idx_; }
   IRC93TimingProfile getTimingProfile() const { return active_profile_; }
 
-  void setModeratoEnabled(bool enabled, float max_step_down_s = 10.0f) {
-    enable_moderato_ = enabled;
-    moderato_max_step_down_s_ = max_step_down_s;
+  void setCongestionEnabled(bool enabled, float max_step_down_s = 10.0f) {
+    enable_congestion_ = enabled;
+    max_step_down_s_ = max_step_down_s;
   }
-  bool isModeratoEnabled() const { return enable_moderato_; }
-  ModeratoRegime getActiveRegime() const { return active_regime_; }
+  bool isCongestionEnabled() const { return enable_congestion_; }
+  CongestionRegime getActiveRegime() const { return active_regime_; }
 
   // -1 = AUTO (load-driven), 0 = DELAY_MINIMUM, 1 = CONGESTION_CONTROL, 2 = BALANCED_CONTROL
   void setRegimeOverride(int8_t override_mode) {
@@ -183,7 +182,7 @@ class TrafficController {
   int8_t getRegimeOverride() const { return regime_override_; }
 
   const char* getRegimeName() const {
-    if (!enable_moderato_) return "STANDARD_ATCS";
+    if (!enable_congestion_) return "STANDARD_ATCS";
     switch (active_regime_) {
       case REGIME_DELAY_MINIMUM:      return "DELAY_MINIMUM";
       case REGIME_CONGESTION_CONTROL: return "CONGESTION_CONTROL";
@@ -342,37 +341,31 @@ class TrafficController {
     }
   }
 
-  // Execute State Machine cycle
   void tick() {
     unsigned long now = getCurrentTimeMs();
     unsigned long state_elapsed_ms = now - state_start_time_ms_;
     float elapsed_s = state_elapsed_ms / 1000.0f;
 
-    // Safety Interlock Assertions
     if (!verifyInternalSafety(state_elapsed_ms, elapsed_s)) {
       switchState(STATE_FAILSAFE_FLASH);
       return;
     }
 
-    // Evaluate phase observation status and combined demand
     PhaseObservationStatus ns_status, ew_status;
     float q_ns = getPhaseDemand('N', 'S', now, ns_status);
     float q_ew = getPhaseDemand('E', 'W', now, ew_status);
 
     ControllerMode mode = classifyMode(ns_status, ew_status);
 
-    // Track unserviced waiting times for anti-starvation protection across wrap-safe dt
     float dt_s = 0.0f;
     if (last_tick_time_ms_ > 0) {
       unsigned long dt_ms = now - last_tick_time_ms_;
-      // Guard against anomalous gaps while remaining wrap-safe
       if (dt_ms <= kMaxTickGapMs) {
         dt_s = dt_ms / 1000.0f;
       }
     }
     last_tick_time_ms_ = now;
 
-    // Continuous unserviced wait accumulation across all conflicting states (green, yellow, and clearance)
     updateCorridorWaitTime(state_ == STATE_EW_GREEN, q_ew, dt_s, ew_wait_time_s_);
     updateCorridorWaitTime(state_ == STATE_NS_GREEN, q_ns, dt_s, ns_wait_time_s_);
 
@@ -421,7 +414,6 @@ class TrafficController {
 
       case STATE_FAILSAFE_FLASH:
       default:
-        // Continuous failsafe mode
         break;
     }
   }
@@ -507,9 +499,9 @@ class TrafficController {
   float max_wait_starvation_s_;
   float fixed_fallback_green_s_;
 
-  bool enable_moderato_;
-  float moderato_max_step_down_s_;
-  ModeratoRegime active_regime_;
+  bool enable_congestion_;
+  float max_step_down_s_;
+  CongestionRegime active_regime_;
   int8_t regime_override_;
   float prev_phase_green_s_[2];
 
@@ -571,7 +563,7 @@ class TrafficController {
 
   float allocatePhaseGreen(int phase_idx, float q_ns, float q_ew, unsigned long now) {
     float phase_pcu = (phase_idx == 0) ? q_ns : q_ew;
-    if (!enable_moderato_) {
+    if (!enable_congestion_) {
       float alloc = calculateGreenTime(phase_pcu);
       prev_phase_green_s_[phase_idx] = alloc;
       return alloc;
@@ -585,7 +577,7 @@ class TrafficController {
     float l_total = l0 + l1;
 
     if (regime_override_ >= 0 && regime_override_ <= 2) {
-      active_regime_ = static_cast<ModeratoRegime>(regime_override_);
+      active_regime_ = static_cast<CongestionRegime>(regime_override_);
     } else if (l_total < 0.50f) {
       active_regime_ = REGIME_DELAY_MINIMUM;
     } else if (l_total <= 1.00f) {
@@ -602,8 +594,8 @@ class TrafficController {
     } else if (active_regime_ == REGIME_CONGESTION_CONTROL) {
       float raw_alloc = calculateGreenTime(phase_pcu + phase_inflow);
       float prev = prev_phase_green_s_[phase_idx];
-      if (prev > 0.0f && raw_alloc < prev - moderato_max_step_down_s_) {
-        alloc = max(min_green_s_, prev - moderato_max_step_down_s_);
+      if (prev > 0.0f && raw_alloc < prev - max_step_down_s_) {
+        alloc = max(min_green_s_, prev - max_step_down_s_);
       } else {
         alloc = raw_alloc;
       }
@@ -654,29 +646,23 @@ class TrafficController {
   }
 
   bool verifyInternalSafety(unsigned long state_elapsed_ms, float elapsed_s) const {
-    // 1. Assert valid state enumeration
     if (state_ < STATE_ALL_RED_STARTUP || state_ > STATE_FAILSAFE_FLASH) {
       return false;
     }
 
-    // 2. Invariant: Allocated green must be finite and within operational bounds
     if (!isfinite(allocated_green_s_) || allocated_green_s_ < min_green_s_ ||
         allocated_green_s_ > max(max_green_s_, fixed_fallback_green_s_)) {
       return false;
     }
 
-    // 3. Invariant: Wrap-safe clock difference and finite state elapsed duration
-    // In unsigned 32-bit modulo arithmetic, now - state_start_time_ms_ yields true elapsed duration.
-    // An interval > 0x7FFFFFFFUL (~24.8 days) represents an apparent backwards clock jump.
+    // Unsigned diff > 0x7FFFFFFF (~24.8 days) indicates a backwards clock jump
     if (state_elapsed_ms > kMaxValidElapsedMs) {
-      return false; // Backwards clock jump / corrupted timestamp
+      return false;
     }
     if (!isfinite(elapsed_s) || elapsed_s < 0.0f) {
       return false;
     }
 
-    // 4. Runaway Clearance Guard: Clearance phases must terminate deterministically
-    // If yellow exceeds yellow_time_s_ + 1.0s or all-red exceeds all_red_time_s_ + 1.0s, FSM has stalled
     if ((state_ == STATE_NS_YELLOW || state_ == STATE_EW_YELLOW) &&
         elapsed_s > (yellow_time_s_ + kClearanceRunawayMarginS)) {
       return false;
@@ -690,11 +676,10 @@ class TrafficController {
       return false;
     }
 
-    // 5. Output Conflict Invariant: State must never imply concurrent conflicting active phases
     bool ns_active = (state_ == STATE_NS_GREEN || state_ == STATE_NS_YELLOW);
     bool ew_active = (state_ == STATE_EW_GREEN || state_ == STATE_EW_YELLOW);
     if (ns_active && ew_active) {
-      return false; // Asserts physical non-conflict invariant on internal state
+      return false;
     }
 
     return true;

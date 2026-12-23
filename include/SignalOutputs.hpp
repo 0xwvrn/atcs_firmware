@@ -42,7 +42,7 @@ public:
   // Accessor for the active physical pin state
   const SignalPinState& getPinState() const { return current_pins_; }
 
-  // Independent physical interlock verifying conflicting corridors are never simultaneously active
+  // Output-layer software interlock verifying conflicting corridors are never simultaneously active
   static bool verifyHardwareInterlock(bool ns_green, bool ns_yellow, bool ew_green, bool ew_yellow);
 
 private:

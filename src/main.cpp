@@ -1,5 +1,4 @@
 #include <Arduino.h>
-#include <esp_system.h>
 #ifdef ATCS_ENABLE_PROFILER
 #include <esp_timer.h>
 #include "RuntimeProfiler.hpp"
@@ -25,7 +24,7 @@ void setup() {
   delay(1500);
 
   controller.applyTimingProfile(PROFILE_URBAN_ARTERIAL);
-  controller.setModeratoEnabled(true, 10.0f);
+  controller.setCongestionEnabled(true, 10.0f);
   signal_outputs.setupPins();
 }
 
@@ -44,8 +43,8 @@ void loop() {
         if (pkt.topology_cmd >= 0) {
           controller.setTopology(static_cast<IntersectionTopology>(pkt.topology_cmd));
         }
-        if (pkt.moderato_cmd >= 0) {
-          controller.setModeratoEnabled(pkt.moderato_cmd == 1, 10.0f);
+        if (pkt.congestion_cmd >= 0) {
+          controller.setCongestionEnabled(pkt.congestion_cmd == 1, 10.0f);
         }
         if (pkt.regime_override_cmd >= -1) {
           controller.setRegimeOverride(pkt.regime_override_cmd);

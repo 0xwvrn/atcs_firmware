@@ -2,7 +2,6 @@
 #include <cmath>
 #include <iostream>
 #include <string>
-#include <vector>
 
 #include "../include/BoardConfig.hpp"
 #include "../include/RuntimeProfiler.hpp"
@@ -28,11 +27,6 @@ class MockByteStream {
       return static_cast<unsigned char>(buffer_[read_pos_++]);
     }
     return -1;
-  }
-
-  void clear() {
-    buffer_.clear();
-    read_pos_ = 0;
   }
 
  private:
@@ -64,45 +58,34 @@ struct SimulatedFirmwareContext {
     signal_outputs.setupPins();
   }
 
-  // Simulates one complete iteration of main.cpp loop()
   void executeLoopIteration(int64_t loop_start_us) {
     g_ctx = this;
     mock_time_us = loop_start_us;
     mock_time_ms = static_cast<unsigned long>(loop_start_us / 1000);
     controller.setMockTimeMs(mock_time_ms);
 
-    // 0. Loop start & jitter tracking
     profiler.recordLoopStart(loop_start_us);
-
-    // 1. Ingest Serial Telemetry (budget 256 bytes per loop)
     telemetry_receiver.process(serial_stream, onTelemetryPacket, onTelemetryProfile);
 
-    // 2. Controller FSM Step
     int64_t t_tick_start = mock_time_us;
     controller.tick();
-    profiler.recordControllerTick(mock_time_us - t_tick_start + 12); // synthetic 12 us
+    profiler.recordControllerTick(mock_time_us - t_tick_start + 12);
 
-    // 3. Apply Physical Signal Actuators
     int64_t t_gpio_start = mock_time_us;
     signal_outputs.applyState(controller.getState(), mock_time_ms);
-    profiler.recordGpioUpdate(mock_time_us - t_gpio_start + 6); // synthetic 6 us
+    profiler.recordGpioUpdate(mock_time_us - t_gpio_start + 6);
 
-    // 4. Periodic Diagnostics (every 500 ms)
     if (mock_time_ms - last_telemetry_tx_ms >= 500) {
       last_telemetry_tx_ms = mock_time_ms;
       int64_t t_diag_start = mock_time_us;
-      // Simulated Serial.printf output
-      profiler.recordDiagTx(mock_time_us - t_diag_start + 30); // synthetic 30 us
+      profiler.recordDiagTx(mock_time_us - t_diag_start + 30);
     }
 
-    // 5. Measure CPU Execution Overhead
-    profiler.recordLoopExec(150); // synthetic 150 us
+    profiler.recordLoopExec(150);
 
-    // 6. Check Profile Window
     if (profiler.stepWindow()) {
       profiler.printReport(telemetry_receiver.getCounters());
       profile_report_count++;
-      // Exclude report latency from next interval (synthetic 5ms print delay)
       profiler.resetLoopReference(mock_time_us + 5000);
     }
   }
@@ -122,9 +105,8 @@ static void onTelemetryProfile(int64_t parse_us) {
   }
 }
 
-// Scenario A: Telemetry-to-controller flow
 void testScenarioA_TelemetryToController() {
-  std::cout << "\n--- Integration Scenario A: Telemetry-to-Controller Flow ---" << std::endl;
+  std::cout << "\nIntegration Scenario A: Telemetry-to-Controller Flow" << std::endl;
   SimulatedFirmwareContext ctx;
   ctx.setup();
 
@@ -146,9 +128,8 @@ void testScenarioA_TelemetryToController() {
   std::cout << "  [PASS] Valid telemetry parsed and applied to controller approach state." << std::endl;
 }
 
-// Scenario B: Partial and malformed telemetry
 void testScenarioB_PartialAndMalformedTelemetry() {
-  std::cout << "\n--- Integration Scenario B: Partial and Malformed Telemetry ---" << std::endl;
+  std::cout << "\nIntegration Scenario B: Partial and Malformed Telemetry" << std::endl;
   SimulatedFirmwareContext ctx;
   ctx.setup();
 
@@ -176,9 +157,8 @@ void testScenarioB_PartialAndMalformedTelemetry() {
   std::cout << "  [PASS] Fragmented telemetry assembled cleanly; malformed packets rejected." << std::endl;
 }
 
-// Scenario C: Controller-to-signal flow
 void testScenarioC_ControllerToSignalFlow() {
-  std::cout << "\n--- Integration Scenario C: Controller-to-Signal Flow ---" << std::endl;
+  std::cout << "\nIntegration Scenario C: Controller-to-Signal Flow" << std::endl;
   SimulatedFirmwareContext ctx;
   ctx.setup();
 
@@ -233,9 +213,8 @@ void testScenarioC_ControllerToSignalFlow() {
   std::cout << "  [PASS] Controller phase progression reliably drives physical signal outputs." << std::endl;
 }
 
-// Scenario D: Profiler integration
 void testScenarioD_ProfilerIntegration() {
-  std::cout << "\n--- Integration Scenario D: Profiler Integration ---" << std::endl;
+  std::cout << "\nIntegration Scenario D: Profiler Integration" << std::endl;
   SimulatedFirmwareContext ctx;
   ctx.setup();
 
@@ -276,9 +255,8 @@ void testScenarioD_ProfilerIntegration() {
   std::cout << "  [PASS] Profiler records intervals, jitter, window steps, and reference resets correctly." << std::endl;
 }
 
-// Scenario E: Combined end-to-end execution
 void testScenarioE_CombinedExecution() {
-  std::cout << "\n--- Integration Scenario E: Combined End-to-End Execution ---" << std::endl;
+  std::cout << "\nIntegration Scenario E: Combined End-to-End Execution" << std::endl;
   SimulatedFirmwareContext ctx;
   ctx.setup();
 
@@ -308,9 +286,8 @@ void testScenarioE_CombinedExecution() {
   std::cout << "  [PASS] 100 continuous orchestration ticks completed with 0 invariant violations." << std::endl;
 }
 
-// Scenario F: Valid-but-Uncalibrated Telemetry (calibrated=false, valid=true)
 void testScenarioF_ValidUncalibratedTelemetry() {
-  std::cout << "\n--- Integration Scenario F: Valid-but-Uncalibrated Telemetry ---" << std::endl;
+  std::cout << "\nIntegration Scenario F: Valid-but-Uncalibrated Telemetry" << std::endl;
   SimulatedFirmwareContext ctx;
   ctx.setup();
 
@@ -349,9 +326,8 @@ void testScenarioF_ValidUncalibratedTelemetry() {
   std::cout << "  [PASS] Uncalibrated valid demand preserved; metric fields suppressed; adaptive mode retained." << std::endl;
 }
 
-// Scenario G: Partial & Complete Sensor Failure and Safe Recovery
 void testScenarioG_SensorFailureAndRecovery() {
-  std::cout << "\n--- Integration Scenario G: Sensor Failure and Recovery ---" << std::endl;
+  std::cout << "\nIntegration Scenario G: Sensor Failure and Recovery" << std::endl;
   SimulatedFirmwareContext ctx;
   ctx.setup();
 

@@ -28,7 +28,7 @@ struct ParsedTelemetry {
   int32_t seq;                // Packet sequence counter (0..2147483647)
   int8_t profile_cmd;         // -1: unchanged, 0: BASELINE_45S, 1: URBAN_ARTERIAL, 2: HEAVY_METRO
   int8_t topology_cmd;        // -1: unchanged, 0: STANDARD_4WAY, 1: T_3WAY_NS_E, 2: T_3WAY_EW_N, 3: DOUBLE_CYCLE
-  int8_t moderato_cmd;        // -1: unchanged, 0: disable, 1: enable
+  int8_t congestion_cmd;        // -1: unchanged, 0: disable, 1: enable
   int8_t regime_override_cmd; // -2: unchanged, -1: AUTO, 0: DELAY_MIN, 1: CONGESTION, 2: BALANCED
 };
 
@@ -85,7 +85,7 @@ class TelemetryParser {
     int32_t seq_val = 0;
     int8_t profile_cmd = -1;
     int8_t topology_cmd = -1;
-    int8_t moderato_cmd = -1;
+    int8_t congestion_cmd = -1;
     int8_t regime_override_cmd = -2;
 
     while (pos < end) {
@@ -161,10 +161,10 @@ class TelemetryParser {
         if (!parseProfileCmdVal(val_ptr, val_len, profile_cmd)) return false;
       } else if (keyEquals(k_ptr, k_len, "topology")) {
         if (!parseTopologyCmdVal(val_ptr, val_len, topology_cmd)) return false;
-      } else if (keyEquals(k_ptr, k_len, "moderato")) {
+      } else if (keyEquals(k_ptr, k_len, "congestion")) {
         bool mod_val = false;
         if (!parseBoolVal(val_ptr, val_len, mod_val)) return false;
-        moderato_cmd = mod_val ? 1 : 0;
+        congestion_cmd = mod_val ? 1 : 0;
       } else if (keyEquals(k_ptr, k_len, "regime_override")) {
         if (!parseRegimeOverrideCmdVal(val_ptr, val_len, regime_override_cmd)) return false;
       }
@@ -197,7 +197,7 @@ class TelemetryParser {
     out.seq = seq_val;
     out.profile_cmd = profile_cmd;
     out.topology_cmd = topology_cmd;
-    out.moderato_cmd = moderato_cmd;
+    out.congestion_cmd = congestion_cmd;
     out.regime_override_cmd = regime_override_cmd;
     return true;
   }
